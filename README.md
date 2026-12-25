@@ -2,14 +2,14 @@
 
 Python scripts that build complete Abaqus/CAE finite element models of reinforced concrete (RC) structures, parameterised so that geometry, mesh, loading and analysis settings can be changed in one place. Each script creates the model, assigns materials, sections, mesh, constraints, interactions, boundary conditions, output requests and a job.
 
-All scripts use units of **N, mm, tonne, s**
+All scripts use units of **N, mm, tonne, s** and were written for **Abaqus/CAE 2024**.
 
 | Script | Structure | Analysis |
 |---|---|---|
+| `Thesis_Frame_LTHA_Full_Model.py` | 5-storey RC frame with vertical mass irregularity | Abaqus/Standard, linear time history (modal dynamics) |
 | `RC_Beam.py` | RC beam, 4-point bending | Abaqus/Explicit, quasi-static, displacement control |
 | `Deep_Beam_Impact_Load.py` | RC deep beam, drop-weight impact | Abaqus/Explicit, dynamic |
 | `Beam_Column_Joint.py` | RC beam-column joint | Abaqus/Standard, quasi-static implicit |
-| `Thesis_Frame_LTHA_Full_Model.py` | 5-storey RC frame with vertical mass irregularity | Abaqus/Standard, linear time history (modal dynamics) |
 
 ## How to run
 
@@ -17,6 +17,8 @@ All scripts use units of **N, mm, tonne, s**
 2. `File > Run Script...` and select the script (or `abaqus cae script=<file>.py`).
 3. Edit the input block at the top of the script first (geometry, mesh size, loading, `NUM_CPUS`, `SUBMIT_JOB`).
 4. Watch the Message Area. The scripts print progress messages and warnings (for example, a reinforcement placement check).
+
+`NUM_CPUS` must not exceed the number of CPUs available to Abaqus, otherwise the job aborts at submission. With `SUBMIT_JOB = False` the job is only created and the `.cae` is saved; open the Job Manager and use `Data Check` before submitting. `RC_Beam.py` has no submit switch and never submits.
 
 ## Scripts
 
@@ -26,8 +28,8 @@ All scripts use units of **N, mm, tonne, s**
 - Vertical mass irregularity: lumped floor masses of 3, 4.5, 6.75, 10.125 and 15.188 t, introduced through distributing couplings on the slab top.
 - Fixed base, frequency extraction (15 modes), modal dynamic step driven by a ground-motion record applied as base acceleration in X (record stored in the script).
 - The modal damping and the record scale factor are parameters at the top (`MODAL_DAMPING`, `GM_SCALE`).
-- Creates `Frame_LTHA_Job` and saves `Frame_5Storey_LTHA.cae`. By default the job is submitted (`SUBMIT_JOB = True`).
-  
+- Creates `Frame_LTHA_Job` and saves `Frame_5Storey_LTHA.cae`. By default the job is not submitted (`SUBMIT_JOB = False`).
+
 ### RC_Beam.py - 4-point bending of an RC beam
 - Beam 150 x 220 x 2500 mm; the depth is a parameter (`BEAM_DEPTH`, e.g. 220 / 250 / 280 mm for parametric studies).
 - Supports at z = 150 and 2350 mm, loads at z = 1050 and 1450 mm (semi-cylindrical steel rollers).
@@ -35,7 +37,7 @@ All scripts use units of **N, mm, tonne, s**
 - Reinforcement: 2 tension bars (D16), 2 compression bars (D9.5), stirrups D9.5 at 80 mm; B31 elements embedded in the concrete.
 - General contact with friction; displacement of 50 mm applied through the loading rollers with a smooth-step amplitude.
 - Output: stress, plastic strain, damage and reactions (field); energies, load-displacement of both rollers and midspan deflection (history).
-- Creates `Job-<depth>` and saves `UHPC_4PB_<depth>mm.cae`. The job is not submitted.
+- Creates `Job-<depth>` and saves `RC_Beam.cae`. The job is not submitted.
 
 ### Deep_Beam_Impact_Load.py - drop-weight impact on an RC deep beam
 - Beam 80 x 500 x 1200 mm on two support blocks (span-to-depth ratio about 2), C3D8R mesh of 10 mm.
@@ -51,4 +53,4 @@ All scripts use units of **N, mm, tonne, s**
 - Beams tied to the column; column ends and one beam end fixed; a vertical displacement of 20 mm is applied at the free end of the other beam through a reference point coupled to a patch of nodes. The opposite beam end is linked to a reference point with a beam MPC.
 - Dynamic implicit step with the quasi-static application, nonlinear geometry on, 10 s.
 - Output: stress, damage, plastic strain and the reaction force / displacement history of the loading point.
-- Creates `Joint_Cruciform_Job` and saves `Joint_Cruciform.cae`. The job is not submitted by default.
+- Creates `Beam_Column_Joint` and saves `Beam_Column_Joint.cae`. The job is not submitted by default.
